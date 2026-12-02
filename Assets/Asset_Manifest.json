@@ -1,0 +1,569 @@
+[
+  {
+    "name": "01_Path_Bridge",
+    "folder": "01_Paths",
+    "obj": "01_Paths/01_Path_Bridge.obj",
+    "materials": [
+      "01_Paths/01_Path_Bridge.mtl"
+    ],
+    "source": "01_Path_Bridge.glb",
+    "bounds": [
+      [
+        -1.0,
+        -1.0,
+        -0.2199999988079071
+      ],
+      [
+        1.0,
+        1.0,
+        0.46000000834465027
+      ]
+    ]
+  },
+  {
+    "name": "01_Path_Cross",
+    "folder": "01_Paths",
+    "obj": "01_Paths/01_Path_Cross.obj",
+    "materials": [
+      "01_Paths/01_Path_Cross.mtl"
+    ],
+    "source": "01_Path_Cross.glb",
+    "bounds": [
+      [
+        -1.0,
+        -1.0,
+        -0.2199999988079071
+      ],
+      [
+        1.0,
+        1.0,
+        0.07000000029802322
+      ]
+    ]
+  },
+  {
+    "name": "01_Path_Curve",
+    "folder": "01_Paths",
+    "obj": "01_Paths/01_Path_Curve.obj",
+    "materials": [
+      "01_Paths/01_Path_Curve.mtl"
+    ],
+    "source": "01_Path_Curve.glb",
+    "bounds": [
+      [
+        -1.0,
+        -1.0,
+        -0.2199999988079071
+      ],
+      [
+        1.0,
+        1.0,
+        0.07000000029802322
+      ]
+    ]
+  },
+  {
+    "name": "01_Path_Straight",
+    "folder": "01_Paths",
+    "obj": "01_Paths/01_Path_Straight.obj",
+    "materials": [
+      "01_Paths/01_Path_Straight.mtl"
+    ],
+    "source": "01_Path_Straight.glb",
+    "bounds": [
+      [
+        -1.0,
+        -1.0,
+        -0.2199999988079071
+      ],
+      [
+        1.0,
+        1.0,
+        0.08399999886751175
+      ]
+    ]
+  },
+  {
+    "name": "02_Garden_Terrain_Platform",
+    "folder": "02_Terrain",
+    "obj": "02_Terrain/02_Garden_Terrain_Platform.obj",
+    "materials": [
+      "02_Terrain/02_Garden_Terrain_Platform.mtl"
+    ],
+    "source": "02_Garden_Terrain_Platform.glb",
+    "bounds": [
+      [
+        -4.0,
+        -4.0,
+        -0.5
+      ],
+      [
+        4.0,
+        4.0,
+        0.11999999731779099
+      ]
+    ]
+  },
+  {
+    "name": "03_Grass_Tuft",
+    "folder": "03_Vegetation",
+    "obj": "03_Vegetation/03_Grass_Tuft.obj",
+    "materials": [
+      "03_Vegetation/03_Grass_Tuft.mtl"
+    ],
+    "source": "03_Grass_Tuft.glb",
+    "bounds": [
+      [
+        -0.19063737988471985,
+        -0.2341690957546234,
+        0.3100000023841858
+      ],
+      [
+        0.25,
+        0.232289120554924,
+        0.9300000071525574
+      ]
+    ]
+  },
+  {
+    "name": "04_Flower_Clump",
+    "folder": "03_Vegetation",
+    "obj": "03_Vegetation/04_Flower_Clump.obj",
+    "materials": [
+      "03_Vegetation/04_Flower_Clump.mtl"
+    ],
+    "source": "04_Flower_Clump.glb",
+    "bounds": [
+      [
+        -0.41699185967445374,
+        -0.1826162189245224,
+        0.02500000037252903
+      ],
+      [
+        0.4180000126361847,
+        0.42261621356010437,
+        0.6899999976158142
+      ]
+    ]
+  },
+  {
+    "name": "05_Pastel_Garden_Tree",
+    "folder": "03_Vegetation",
+    "obj": "03_Vegetation/05_Pastel_Garden_Tree.obj",
+    "materials": [
+      "03_Vegetation/05_Pastel_Garden_Tree.mtl"
+    ],
+    "source": "05_Pastel_Garden_Tree.glb",
+    "bounds": [
+      [
+        -1.2300000190734863,
+        -1.100000023841858,
+        0.0
+      ],
+      [
+        1.1299999952316284,
+        1.1299999952316284,
+        2.6519999504089355
+      ]
+    ]
+  },
+  {
+    "name": "06_Flowering_Shrub",
+    "folder": "03_Vegetation",
+    "obj": "03_Vegetation/06_Flowering_Shrub.obj",
+    "materials": [
+      "03_Vegetation/06_Flowering_Shrub.mtl"
+    ],
+    "source": "06_Flowering_Shrub.glb",
+    "bounds": [
+      [
+        -0.6600000262260437,
+        -0.30399999022483826,
+        -0.004000000189989805
+      ],
+      [
+        0.6600000262260437,
+        0.30399999022483826,
+        0.7239999771118164
+      ]
+    ]
+  },
+  {
+    "name": "07_Rock_Cluster",
+    "folder": "03_Vegetation",
+    "obj": "03_Vegetation/07_Rock_Cluster.obj",
+    "materials": [
+      "03_Vegetation/07_Rock_Cluster.mtl"
+    ],
+    "source": "07_Rock_Cluster.glb",
+    "bounds": [
+      [
+        -0.4074999988079071,
+        -0.1550000011920929,
+        0.0625
+      ],
+      [
+        0.5249999761581421,
+        0.21799999475479126,
+        0.3970000147819519
+      ]
+    ]
+  },
+  {
+    "name": "08_Fantasy_Mushroom",
+    "folder": "03_Vegetation",
+    "obj": "03_Vegetation/08_Fantasy_Mushroom.obj",
+    "materials": [
+      "03_Vegetation/08_Fantasy_Mushroom.mtl"
+    ],
+    "source": "08_Fantasy_Mushroom.glb",
+    "bounds": [
+      [
+        -0.3199999928474426,
+        -0.3199999928474426,
+        0.0
+      ],
+      [
+        0.3199999928474426,
+        0.3199999928474426,
+        0.6136000156402588
+      ]
+    ]
+  },
+  {
+    "name": "09_Pastel_Fence_Segment",
+    "folder": "04_Decoration",
+    "obj": "04_Decoration/09_Pastel_Fence_Segment.obj",
+    "materials": [
+      "04_Decoration/09_Pastel_Fence_Segment.mtl"
+    ],
+    "source": "09_Pastel_Fence_Segment.glb",
+    "bounds": [
+      [
+        -1.0,
+        -0.06499999761581421,
+        0.0
+      ],
+      [
+        1.0,
+        0.06499999761581421,
+        0.8999999761581421
+      ]
+    ]
+  },
+  {
+    "name": "10_Garden_Signpost",
+    "folder": "04_Decoration",
+    "obj": "04_Decoration/10_Garden_Signpost.obj",
+    "materials": [
+      "04_Decoration/10_Garden_Signpost.mtl"
+    ],
+    "source": "10_Garden_Signpost.glb",
+    "bounds": [
+      [
+        -0.550000011920929,
+        -0.2199999988079071,
+        0.0
+      ],
+      [
+        0.550000011920929,
+        0.09510564804077148,
+        1.7000000476837158
+      ]
+    ]
+  },
+  {
+    "name": "11_Fairy_Garden_Lamp",
+    "folder": "04_Decoration",
+    "obj": "04_Decoration/11_Fairy_Garden_Lamp.obj",
+    "materials": [
+      "04_Decoration/11_Fairy_Garden_Lamp.mtl"
+    ],
+    "source": "11_Fairy_Garden_Lamp.glb",
+    "bounds": [
+      [
+        -0.30000001192092896,
+        -0.30000001192092896,
+        0.0
+      ],
+      [
+        0.30000001192092896,
+        0.30000001192092896,
+        2.049999952316284
+      ]
+    ]
+  },
+  {
+    "name": "12_Candy_River_Section",
+    "folder": "05_Candy_River",
+    "obj": "05_Candy_River/12_Candy_River_Section.obj",
+    "materials": [
+      "05_Candy_River/12_Candy_River_Section.mtl"
+    ],
+    "source": "12_Candy_River_Section.glb",
+    "bounds": [
+      [
+        -1.0,
+        -2.0,
+        -0.23000000417232513
+      ],
+      [
+        1.0099999904632568,
+        2.0,
+        0.29499998688697815
+      ]
+    ]
+  },
+  {
+    "name": "13_Candy_Cane_Prop",
+    "folder": "05_Candy_River",
+    "obj": "05_Candy_River/13_Candy_Cane_Prop.obj",
+    "materials": [
+      "05_Candy_River/13_Candy_Cane_Prop.mtl"
+    ],
+    "source": "13_Candy_Cane_Prop.glb",
+    "bounds": [
+      [
+        -0.10000000149011612,
+        -0.10000000149011612,
+        0.0
+      ],
+      [
+        0.1899999976158142,
+        0.10000000149011612,
+        1.6699999570846558
+      ]
+    ]
+  },
+  {
+    "name": "14_Lollipop_Prop",
+    "folder": "05_Candy_River",
+    "obj": "05_Candy_River/14_Lollipop_Prop.obj",
+    "materials": [
+      "05_Candy_River/14_Lollipop_Prop.mtl"
+    ],
+    "source": "14_Lollipop_Prop.glb",
+    "bounds": [
+      [
+        -0.23800000548362732,
+        -0.23800000548362732,
+        0.0
+      ],
+      [
+        0.23800000548362732,
+        0.23800000548362732,
+        1.059999942779541
+      ]
+    ]
+  },
+  {
+    "name": "15_Water_Channel",
+    "folder": "05_Candy_River",
+    "obj": "05_Candy_River/15_Water_Channel.obj",
+    "materials": [
+      "05_Candy_River/15_Water_Channel.mtl"
+    ],
+    "source": "15_Water_Channel.glb",
+    "bounds": [
+      [
+        -0.6000000238418579,
+        -1.0,
+        -0.18000000715255737
+      ],
+      [
+        0.6000000238418579,
+        1.0,
+        0.29499998688697815
+      ]
+    ]
+  },
+  {
+    "name": "16_Paw_Switch",
+    "folder": "06_Puzzles",
+    "obj": "06_Puzzles/16_Paw_Switch.obj",
+    "materials": [
+      "06_Puzzles/16_Paw_Switch.mtl"
+    ],
+    "source": "16_Paw_Switch.glb",
+    "bounds": [
+      [
+        -0.38999998569488525,
+        -0.38999998569488525,
+        0.0
+      ],
+      [
+        0.38999998569488525,
+        0.38999998569488525,
+        0.7634000182151794
+      ]
+    ]
+  },
+  {
+    "name": "17_Pushable_Puzzle_Block",
+    "folder": "06_Puzzles",
+    "obj": "06_Puzzles/17_Pushable_Puzzle_Block.obj",
+    "materials": [
+      "06_Puzzles/17_Pushable_Puzzle_Block.mtl"
+    ],
+    "source": "17_Pushable_Puzzle_Block.glb",
+    "bounds": [
+      [
+        -0.44999998807907104,
+        -0.49059998989105225,
+        0.0
+      ],
+      [
+        0.44999998807907104,
+        0.44999998807907104,
+        0.8999999761581421
+      ]
+    ]
+  },
+  {
+    "name": "18_Energy_Crystal",
+    "folder": "06_Puzzles",
+    "obj": "06_Puzzles/18_Energy_Crystal.obj",
+    "materials": [
+      "06_Puzzles/18_Energy_Crystal.mtl"
+    ],
+    "source": "18_Energy_Crystal.glb",
+    "bounds": [
+      [
+        -0.3199999928474426,
+        -0.3199999928474426,
+        0.019999999552965164
+      ],
+      [
+        0.3199999928474426,
+        0.3199999928474426,
+        1.1799999475479126
+      ]
+    ]
+  },
+  {
+    "name": "19_The_Magic_Tree",
+    "folder": "07_Magic_Tree",
+    "obj": "07_Magic_Tree/19_The_Magic_Tree.obj",
+    "materials": [
+      "07_Magic_Tree/19_The_Magic_Tree.mtl"
+    ],
+    "source": "19_The_Magic_Tree.glb",
+    "bounds": [
+      [
+        -1.5,
+        -1.3300000429153442,
+        0.0
+      ],
+      [
+        1.4500000476837158,
+        1.2999999523162842,
+        4.15749979019165
+      ]
+    ]
+  },
+  {
+    "name": "20_Three_Crystal_Altar",
+    "folder": "06_Puzzles",
+    "obj": "06_Puzzles/20_Three_Crystal_Altar.obj",
+    "materials": [
+      "06_Puzzles/20_Three_Crystal_Altar.mtl"
+    ],
+    "source": "20_Three_Crystal_Altar.glb",
+    "bounds": [
+      [
+        -0.8999999761581421,
+        -0.8999999761581421,
+        -0.004999999888241291
+      ],
+      [
+        0.8999999761581421,
+        0.8999999761581421,
+        0.8119999766349792
+      ]
+    ]
+  },
+  {
+    "name": "21_Garden_Gate",
+    "folder": "04_Decoration",
+    "obj": "04_Decoration/21_Garden_Gate.obj",
+    "materials": [
+      "04_Decoration/21_Garden_Gate.mtl"
+    ],
+    "source": "21_Garden_Gate.glb",
+    "bounds": [
+      [
+        -0.8999999761581421,
+        -0.10000000149011612,
+        0.0
+      ],
+      [
+        0.8999999761581421,
+        0.10000000149011612,
+        2.200000047683716
+      ]
+    ]
+  },
+  {
+    "name": "22_Stepping_Stones",
+    "folder": "04_Decoration",
+    "obj": "04_Decoration/22_Stepping_Stones.obj",
+    "materials": [
+      "04_Decoration/22_Stepping_Stones.mtl"
+    ],
+    "source": "22_Stepping_Stones.glb",
+    "bounds": [
+      [
+        -0.7360000014305115,
+        -1.0520000457763672,
+        -0.05000000074505806
+      ],
+      [
+        0.7360000014305115,
+        1.1519999504089355,
+        0.09000000357627869
+      ]
+    ]
+  },
+  {
+    "name": "23_Garden_Bench",
+    "folder": "04_Decoration",
+    "obj": "04_Decoration/23_Garden_Bench.obj",
+    "materials": [
+      "04_Decoration/23_Garden_Bench.mtl"
+    ],
+    "source": "23_Garden_Bench.glb",
+    "bounds": [
+      [
+        -0.75,
+        -0.20999999344348907,
+        0.004999999888241291
+      ],
+      [
+        0.75,
+        0.23999999463558197,
+        1.1950000524520874
+      ]
+    ]
+  },
+  {
+    "name": "24_Crystal_Cluster",
+    "folder": "06_Puzzles",
+    "obj": "06_Puzzles/24_Crystal_Cluster.obj",
+    "materials": [
+      "06_Puzzles/24_Crystal_Cluster.mtl"
+    ],
+    "source": "24_Crystal_Cluster.glb",
+    "bounds": [
+      [
+        -0.37400001287460327,
+        -0.27399998903274536,
+        -0.44999998807907104
+      ],
+      [
+        0.5040000081062317,
+        0.23399999737739563,
+        1.350000023841858
+      ]
+    ]
+  }
+]
