@@ -1,0 +1,3 @@
+PIPI GROUND KIT — Unity
+Import semua OBJ dan Pastel.mtl bersama ke Assets/PipiGround. Jika material tidak muncul, buat material URP/Lit dan gunakan warna Kd pada MTL.
+Ukuran dalam unit Unity, Y up, permukaan ground y=0. Susun tile 4x4 dengan jarak pusat 4 unit. Tambahkan Box Collider pada ground dan bridge, jangan pada air. Path memiliki batu dekoratif setinggi 0.1 unit; sesuaikan collider agar karakter tidak tersangkut. Pedestal memiliki tinggi 0.32 unit. Air hanya mesh visual, tidak memiliki animasi. Bridge statis, mekanisme puzzle belum termasuk. Model flat-shaded sederhana, tanpa tekstur. Belum diuji di Unity atau Android.
