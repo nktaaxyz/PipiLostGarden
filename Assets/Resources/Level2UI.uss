@@ -1,0 +1,244 @@
+.screen {
+    flex-grow: 1;
+    width: 100%;
+    height: 100%;
+    color: #483849;
+}
+
+.hidden {
+    display: none;
+}
+
+.hud {
+    position: absolute;
+    top: 24px;
+    left: 28px;
+    right: 28px;
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: flex-start;
+}
+
+.hud-card {
+    background-color: #fff9f3;
+    border-radius: 22px;
+    border-left-width: 3px;
+    border-right-width: 3px;
+    border-top-width: 3px;
+    border-bottom-width: 5px;
+    border-left-color: #edd6e0;
+    border-right-color: #edd6e0;
+    border-top-color: #edd6e0;
+    border-bottom-color: #d9afc4;
+    padding-left: 20px;
+    padding-right: 20px;
+    padding-top: 12px;
+    padding-bottom: 12px;
+}
+
+.level-badge {
+    min-width: 210px;
+}
+
+.level-title {
+    margin-top: 3px;
+    color: #46344b;
+    font-size: 21px;
+    -unity-font-style: bold;
+}
+
+.hud-right {
+    flex-direction: row;
+    align-items: flex-start;
+}
+
+.stat-card {
+    min-width: 170px;
+    margin-right: 10px;
+    align-items: center;
+}
+
+.stat-value {
+    margin-top: 3px;
+    color: #315c4e;
+    font-size: 20px;
+    -unity-font-style: bold;
+}
+
+.objective {
+    position: absolute;
+    bottom: 24px;
+    right: 28px;
+    width: 490px;
+    max-width: 58%;
+}
+
+.objective-text {
+    color: #46344b;
+    font-size: 19px;
+    white-space: normal;
+    -unity-font-style: bold;
+}
+
+.control-hint {
+    margin-top: 5px;
+    color: #695269;
+    font-size: 16px;
+    white-space: normal;
+}
+
+.movement-stick {
+    position: absolute;
+    left: 28px;
+    bottom: 24px;
+    width: 128px;
+    height: 128px;
+    justify-content: center;
+    align-items: center;
+    border-radius: 64px;
+    border-width: 4px;
+    border-color: rgba(255, 255, 255, 0.9);
+    background-color: rgba(255, 255, 255, 0.45);
+}
+
+.movement-stick-knob {
+    position: absolute;
+    left: 35px;
+    top: 35px;
+    width: 50px;
+    height: 50px;
+    border-radius: 25px;
+    border-width: 2px;
+    border-color: #fffaf0;
+    background-color: #f49eb7;
+}
+
+.overlay {
+    position: absolute;
+    left: 0;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    justify-content: center;
+    align-items: center;
+    background-color: rgba(48, 31, 55, 0.55);
+}
+
+.dialog {
+    width: 430px;
+    max-width: 90%;
+    align-items: center;
+    padding-left: 36px;
+    padding-right: 36px;
+    padding-top: 34px;
+    padding-bottom: 30px;
+    background-color: #fff9f3;
+    border-radius: 30px;
+    border-left-width: 4px;
+    border-right-width: 4px;
+    border-top-width: 4px;
+    border-bottom-width: 7px;
+    border-left-color: #edd6e0;
+    border-right-color: #edd6e0;
+    border-top-color: #edd6e0;
+    border-bottom-color: #d9afc4;
+}
+
+.start-dialog {
+    width: 500px;
+    padding-top: 42px;
+    padding-bottom: 36px;
+}
+
+.hero-title {
+    color: #46344b;
+    font-size: 42px;
+    -unity-font-style: bold;
+}
+
+.hero-subtitle {
+    margin-top: -3px;
+    color: #765570;
+    font-size: 24px;
+    -unity-font-style: bold;
+}
+
+.panel-title {
+    margin-bottom: 14px;
+    color: #46344b;
+    font-size: 30px;
+    -unity-font-style: bold;
+}
+
+.body-copy {
+    max-width: 360px;
+    margin-top: 8px;
+    margin-bottom: 18px;
+    color: #5d4b5b;
+    font-size: 15px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+}
+
+.button {
+    min-width: 190px;
+    height: 48px;
+    margin-top: 7px;
+    margin-bottom: 3px;
+    border-radius: 18px;
+    border-width: 0;
+    color: #fffdf5;
+    background-color: #64435f;
+    font-size: 15px;
+    -unity-font-style: bold;
+}
+
+.button:hover {
+    background-color: #55364f;
+}
+
+.button:active {
+    background-color: #452841;
+}
+
+.button-primary {
+    min-width: 230px;
+    height: 52px;
+    margin-top: 10px;
+    background-color: #854b70;
+}
+
+.button-primary:hover {
+    background-color: #743c61;
+}
+
+.button-primary:active {
+    background-color: #633153;
+}
+
+.button-quiet {
+    color: #315c4e;
+    background-color: #e0efe6;
+}
+
+.button-quiet:hover {
+    background-color: #cfe4d7;
+}
+
+
+.button.pause-button {
+    min-width: 84px;
+    height: 48px;
+    margin-top: 0;
+}
+
+.button:focus {
+    border-width: 2px;
+    border-color: #382238;
+}
+
+.menu-controls {
+    align-self: stretch;
+    margin-bottom: 12px;
+    -unity-text-align: middle-center;
+}

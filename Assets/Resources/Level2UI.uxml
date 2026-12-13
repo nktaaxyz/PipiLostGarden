@@ -1,0 +1,74 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Level2UI.uss" />
+    <ui:VisualElement name="level2-root" class="screen">
+        <ui:VisualElement name="hud" class="hud">
+            <ui:VisualElement class="hud-card level-badge">
+                <ui:Label text="Level 2  ·  Candy River" class="level-title" />
+            </ui:VisualElement>
+            <ui:VisualElement class="hud-right">
+                <ui:VisualElement class="hud-card stat-card">
+                    <ui:Label name="size-label" text="UKURAN BESAR" class="stat-value" />
+                </ui:VisualElement>
+                <ui:Button name="pause-button" text="Jeda" class="button pause-button" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="objective" class="objective hud-card">
+            <ui:VisualElement class="objective-copy">
+                <ui:Label name="puzzle-status-label" text="Dorong balok ke Paw Switch untuk membuka jembatan." class="objective-text" />
+                <ui:Label name="control-hint-label" text="Joystick / WASD bergerak  ·  Space lompat  ·  F interaksi" class="control-hint" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="movement-stick" class="movement-stick">
+            <ui:VisualElement name="movement-stick-knob" class="movement-stick-knob" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="start-panel" class="overlay">
+            <ui:VisualElement class="dialog start-dialog">
+                <ui:Label text="The Candy River" class="hero-title" />
+                <ui:Label text="Pipi &amp; The Lost Garden" class="hero-subtitle" />
+                <ui:Label text="Dorong balok ke Paw Switch, lalu aktifkan sakelarnya untuk membuka jembatan." class="body-copy" />
+                <ui:Label text="Joystick / WASD gerak   |   Space lompat   |   F interaksi&#10;Q / C atau tahan klik kanan untuk putar kamera. R untuk reset." class="control-hint menu-controls" />
+                <ui:Button name="start-button" text="Mulai Level 2" class="button button-primary" />
+                <ui:Button name="open-levels-button" text="Pilih Level" class="button button-quiet" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="level-select-panel" class="overlay hidden">
+            <ui:VisualElement class="dialog">
+                <ui:Label text="Pilih Level" class="panel-title" />
+                <ui:Button name="level-one-button" text="Level 1  ·  Taman Awal" class="button button-quiet" />
+                <ui:Button name="level-two-button" text="Level 2  ·  The Candy River" class="button button-primary" />
+                <ui:Button name="levels-back-button" text="Kembali" class="button button-quiet" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause-panel" class="overlay hidden">
+            <ui:VisualElement class="dialog">
+                <ui:Label text="Permainan dijeda" class="panel-title" />
+                <ui:Button name="resume-button" text="Lanjut Bermain" class="button button-primary" />
+                <ui:Button name="restart-button" text="Ulangi Level" class="button button-quiet" />
+                <ui:Button name="pause-levels-button" text="Pilih Level" class="button button-quiet" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="complete-panel" class="overlay hidden">
+            <ui:VisualElement class="dialog">
+                <ui:Label text="Level Selesai!" class="panel-title" />
+                <ui:Label text="Pipi berhasil menyeberangi Candy River dan menemukan jalan keluar." class="body-copy" />
+                <ui:Button name="complete-restart-button" text="Main Lagi" class="button button-primary" />
+                <ui:Button name="complete-levels-button" text="Pilih Level" class="button button-quiet" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="game-over-panel" class="overlay hidden">
+            <ui:VisualElement class="dialog">
+                <ui:Label text="Coba Lagi, Pipi!" class="panel-title" />
+                <ui:Label text="Petualanganmu belum selesai. Yuk coba sekali lagi!" class="body-copy" />
+                <ui:Button name="retry-button" text="Coba Lagi" class="button button-primary" />
+                <ui:Button name="game-over-levels-button" text="Pilih Level" class="button button-quiet" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

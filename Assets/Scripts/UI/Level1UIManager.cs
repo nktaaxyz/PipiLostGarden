@@ -196,7 +196,7 @@ namespace PipiLostGarden.UI
             if (closeSettingsButton != null) closeSettingsButton.onClick.AddListener(CloseSettingsPanel);
             if (mainMenuButton != null) mainMenuButton.onClick.AddListener(() => OnMainMenuRequested?.Invoke());
 
-            if (nextLevelButton != null) nextLevelButton.onClick.AddListener(() => OnNextLevelRequested?.Invoke());
+            if (nextLevelButton != null) nextLevelButton.onClick.AddListener(HandleNextLevelClicked);
             if (replayLevelButton != null) replayLevelButton.onClick.AddListener(HandleRestartClicked);
             if (completeMainMenuButton != null) completeMainMenuButton.onClick.AddListener(() => OnMainMenuRequested?.Invoke());
 
@@ -469,6 +469,25 @@ namespace PipiLostGarden.UI
             else
             {
                 SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+            }
+        }
+
+        private void HandleNextLevelClicked()
+        {
+            Time.timeScale = 1f;
+            if (OnNextLevelRequested != null)
+            {
+                OnNextLevelRequested.Invoke();
+                return;
+            }
+
+            if (Application.CanStreamedLevelBeLoaded("Level2CandyRiver"))
+            {
+                SceneManager.LoadScene("Level2CandyRiver");
+            }
+            else
+            {
+                Debug.LogError("Level2CandyRiver is not included in Build Settings.");
             }
         }
 
