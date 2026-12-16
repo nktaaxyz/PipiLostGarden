@@ -121,6 +121,18 @@ namespace PipiLostGarden.UI
         private Coroutine _energyBounceRoutine;
         private Vector2 _transformBaseAnchoredPos;
 
+        private LevelSoundEffects _sounds;
+        private AudioSource _music;
+        private float _musicVolume;
+
+        public void PlayJumpSound() => _sounds.PlayJump();
+        public void PlayFallSound() => _sounds.PlayFall();
+
+        private void UpdateMusicVolume()
+        {
+            _music.volume = Mathf.Clamp01(_musicVolume) * (IsPaused ? 0.045f : 0.18f);
+        }
+
         private void Awake()
         {
             // ScreenSpaceOverlay canvases must keep a non-zero root scale.
@@ -136,14 +148,34 @@ namespace PipiLostGarden.UI
                 _transformBaseAnchoredPos = transformButtonRect.anchoredPosition;
             }
 
-            BindButtons();
+            _sounds = gameObject.AddComponent<LevelSoundEffects>();
+            _sounds.SetVolume(PlayerPrefs.GetFloat(PrefSfxVolume, 0.9f));
+            _music = gameObject.AddComponent<AudioSource>();
+            _music.playOnAwake = false;
+            _music.loop = true;
+            _music.spatialBlend = 0f;
+            _musicVolume = PlayerPrefs.GetFloat(PrefMusicVolume, 0.8f);
             LoadSettings();
+            BindButtons();
             ApplySafeArea();
+        }
+
+        private bool _usesPuzzleHud;
+
+        public void ConfigurePuzzleHud(string title, string restartLabel)
+        {
+            _usesPuzzleHud = true;
+            var restartText = restartButton.GetComponentInChildren<Text>(true);
+            if (restartText != null) restartText.text = restartLabel;
+            var menuText = mainMenuButton.GetComponentInChildren<Text>(true);
+            if (menuText != null) menuText.text = "Pilih Level";
+            if (levelTitleText != null) levelTitleText.text = title;
+            if (energyPillRect != null) energyPillRect.gameObject.SetActive(false);
         }
 
         private void Start()
         {
-            if (levelTitleText != null)
+            if (!_usesPuzzleHud && levelTitleText != null)
             {
                 levelTitleText.text = "Level 1 · The Flower Garden";
             }
@@ -168,7 +200,7 @@ namespace PipiLostGarden.UI
                 transformCooldownRadial.fillAmount = 0f;
             }
 
-            SetTutorialStep(initialTutorialStep);
+            if (!_usesPuzzleHud) SetTutorialStep(initialTutorialStep);
         }
 
         private void Update()
@@ -255,6 +287,7 @@ namespace PipiLostGarden.UI
             SetSizeMode(nextMode);
             _cooldownRemaining = transformCooldownSeconds;
             OnTransformRequested?.Invoke(nextMode);
+            if (CurrentSizeMode == nextMode) _sounds.PlayToggle();
         }
 
         public void SetSizeMode(PipiSizeMode mode, bool instant = false)
@@ -351,6 +384,7 @@ namespace PipiLostGarden.UI
 
         public void SetEnergyCount(int current, int total)
         {
+            if (current > CollectedEnergy && current < total) _sounds.PlayReward();
             CollectedEnergy = Mathf.Max(0, current);
             totalEnergyInLevel = Mathf.Max(1, total);
 
@@ -409,6 +443,13 @@ namespace PipiLostGarden.UI
         {
             IsPaused = paused;
             Time.timeScale = paused ? 0f : 1f;
+            UpdateMusicVolume();
+            if (!paused && !_music.isPlaying && isActiveAndEnabled)
+            {
+                if (_music.clip == null)
+                    _music.clip = Resources.Load<AudioClip>(_usesPuzzleHud ? "PipiCandyRiver" : "PipiFlowerGarden");
+                if (_music.clip != null) _music.Play();
+            }
 
             if (pauseOverlayRoot != null)
             {
@@ -423,6 +464,8 @@ namespace PipiLostGarden.UI
 
         public void ShowLevelComplete()
         {
+            _music.Stop();
+            _sounds.PlayComplete();
             Time.timeScale = 0f;
             IsPaused = true;
 
@@ -528,7 +571,7 @@ namespace PipiLostGarden.UI
 
         private void LoadSettings()
         {
-            if (musicVolumeSlider != null) musicVolumeSlider.value = PlayerPrefs.GetFloat(PrefMusicVolume, 0.8f);
+            if (musicVolumeSlider != null) musicVolumeSlider.SetValueWithoutNotify(_musicVolume);
             if (sfxVolumeSlider != null) sfxVolumeSlider.value = PlayerPrefs.GetFloat(PrefSfxVolume, 0.9f);
             if (cameraSensitivitySlider != null) cameraSensitivitySlider.value = PlayerPrefs.GetFloat(PrefCamSensitivity, 0.5f);
             if (hudScaleSlider != null)
@@ -546,7 +589,10 @@ namespace PipiLostGarden.UI
             float sens = cameraSensitivitySlider != null ? cameraSensitivitySlider.value : 0.5f;
 
             PlayerPrefs.SetFloat(PrefMusicVolume, music);
+            _musicVolume = music;
+            UpdateMusicVolume();
             PlayerPrefs.SetFloat(PrefSfxVolume, sfx);
+            _sounds.SetVolume(sfx);
             PlayerPrefs.SetFloat(PrefCamSensitivity, sens);
             PlayerPrefs.Save();
 

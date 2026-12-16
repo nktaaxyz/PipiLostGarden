@@ -41,6 +41,13 @@ namespace PipiLostGarden.UI
             }
         }
 
+        private void OnDisable()
+        {
+            IsTouchActive = false;
+            Direction = _touchDirection = _lastBroadcast = Vector2.zero;
+            if (handleKnob != null) handleKnob.anchoredPosition = Vector2.zero;
+        }
+
         private void Update()
         {
             Vector2 targetDir = _touchDirection;

@@ -7,19 +7,16 @@ namespace PipiLostGarden
     public sealed class Level1CameraFollow : MonoBehaviour
     {
         [SerializeField] private Transform target;
-        [SerializeField, Min(1f)] private float followDistance = 14f;
-        [SerializeField, Min(1f)] private float orthographicSize = 6.5f;
-        [SerializeField, Min(0.01f)] private float smoothTime = 0.22f;
-
         private Level1UIManager _hud;
-        private Vector3 _followOffset;
-        private Vector3 _velocity;
+        private Vector3 _focus;
+        private static readonly Quaternion Orbit = Quaternion.Euler(38f, 0f, 0f);
 
-        private Vector3 FollowPosition => target.position + _followOffset;
-
-        private void Awake()
+        public static void Configure(Camera camera)
         {
-            _followOffset = -transform.forward * followDistance + Vector3.up * 0.7f;
+            camera.orthographic = false;
+            camera.fieldOfView = 50f;
+            camera.nearClipPlane = 0.1f;
+            camera.farClipPlane = Mathf.Max(camera.farClipPlane, 250f);
         }
 
         private void OnEnable()
@@ -29,10 +26,9 @@ namespace PipiLostGarden
                 return;
             }
 
-            GetComponent<Camera>().orthographicSize = orthographicSize;
-            Recenter();
-
+            Configure(GetComponent<Camera>());
             _hud = FindAnyObjectByType<Level1UIManager>();
+            Recenter();
             if (_hud != null)
             {
                 _hud.OnCameraResetPressed += Recenter;
@@ -52,7 +48,7 @@ namespace PipiLostGarden
         {
             if (target != null && Time.deltaTime > 0f)
             {
-                transform.position = Vector3.SmoothDamp(transform.position, FollowPosition, ref _velocity, smoothTime);
+                PositionCamera(1f - Mathf.Exp(-12f * Time.unscaledDeltaTime));
             }
         }
 
@@ -60,9 +56,15 @@ namespace PipiLostGarden
         {
             if (target != null)
             {
-                _velocity = Vector3.zero;
-                transform.position = FollowPosition;
+                PositionCamera(1f);
             }
+        }
+
+        private void PositionCamera(float blend)
+        {
+            bool small = _hud != null && _hud.CurrentSizeMode == PipiSizeMode.Small;
+            _focus = Vector3.Lerp(_focus, target.position + Vector3.up * (small ? 0.8f : 1.15f), blend);
+            transform.SetPositionAndRotation(_focus + Orbit * Vector3.back * 11f, Orbit);
         }
     }
 }

@@ -9,108 +9,11 @@
     display: none;
 }
 
-.hud {
-    position: absolute;
-    top: 24px;
-    left: 28px;
-    right: 28px;
-    flex-direction: row;
-    justify-content: space-between;
-    align-items: flex-start;
-}
-
-.hud-card {
-    background-color: #fff9f3;
-    border-radius: 22px;
-    border-left-width: 3px;
-    border-right-width: 3px;
-    border-top-width: 3px;
-    border-bottom-width: 5px;
-    border-left-color: #edd6e0;
-    border-right-color: #edd6e0;
-    border-top-color: #edd6e0;
-    border-bottom-color: #d9afc4;
-    padding-left: 20px;
-    padding-right: 20px;
-    padding-top: 12px;
-    padding-bottom: 12px;
-}
-
-.level-badge {
-    min-width: 210px;
-}
-
-.level-title {
-    margin-top: 3px;
-    color: #46344b;
-    font-size: 21px;
-    -unity-font-style: bold;
-}
-
-.hud-right {
-    flex-direction: row;
-    align-items: flex-start;
-}
-
-.stat-card {
-    min-width: 170px;
-    margin-right: 10px;
-    align-items: center;
-}
-
-.stat-value {
-    margin-top: 3px;
-    color: #315c4e;
-    font-size: 20px;
-    -unity-font-style: bold;
-}
-
-.objective {
-    position: absolute;
-    bottom: 24px;
-    right: 28px;
-    width: 490px;
-    max-width: 58%;
-}
-
-.objective-text {
-    color: #46344b;
-    font-size: 19px;
-    white-space: normal;
-    -unity-font-style: bold;
-}
-
 .control-hint {
     margin-top: 5px;
     color: #695269;
     font-size: 16px;
     white-space: normal;
-}
-
-.movement-stick {
-    position: absolute;
-    left: 28px;
-    bottom: 24px;
-    width: 128px;
-    height: 128px;
-    justify-content: center;
-    align-items: center;
-    border-radius: 64px;
-    border-width: 4px;
-    border-color: rgba(255, 255, 255, 0.9);
-    background-color: rgba(255, 255, 255, 0.45);
-}
-
-.movement-stick-knob {
-    position: absolute;
-    left: 35px;
-    top: 35px;
-    width: 50px;
-    height: 50px;
-    border-radius: 25px;
-    border-width: 2px;
-    border-color: #fffaf0;
-    background-color: #f49eb7;
 }
 
 .overlay {
@@ -225,12 +128,6 @@
     background-color: #cfe4d7;
 }
 
-
-.button.pause-button {
-    min-width: 84px;
-    height: 48px;
-    margin-top: 0;
-}
 
 .button:focus {
     border-width: 2px;

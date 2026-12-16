@@ -1,3 +1,5 @@
+using PipiLostGarden;
+using PipiLostGarden.UI;
 using System;
 using System.Collections.Generic;
 using UnityEngine;
@@ -12,10 +14,11 @@ public sealed class Level2GameManager : MonoBehaviour
     private const float LevelWidth = 72f;
     private const float LevelDepth = 86f;
     private const float RiverZ = 0f;
-    private const float StartZ = -28f;
+    private const float RiverHalfWidth = 2.4f;
+    private const float BridgeHalfWidth = 1.6f;
+    private const float BridgeHalfLength = 3.6f;
+    private const float StartZ = -36.5f;
     private const float GoalZ = 27f;
-    private const float SmallScale = 0.68f;
-    private const float FootClearance = 0.085f;
     private const float DefaultCameraPitch = 38f;
     private const float DefaultCameraDistance = 11f;
 
@@ -31,16 +34,14 @@ public sealed class Level2GameManager : MonoBehaviour
     private Rigidbody _blockBody;
     private Level2PlayerPusher _playerPusher;
     private Level2PressurePlate _pressurePlate;
-    private AudioSource _audioSource;
-    private AudioClip _toggleSound;
-    private AudioClip _switchSound;
-    private AudioClip _completeSound;
+    private LevelSoundEffects _sounds;
     private GameObject _bridge;
-    private GameObject _riverBarrier;
+    private readonly List<Transform> _ponds = new List<Transform>();
     private float _groundHeight;
     private float _spawnHeight;
     private float _verticalVelocity;
     private float _cameraYaw;
+    private float _lookSpeed = 1f;
     private float _cameraPitch = DefaultCameraPitch;
     private float _cameraDistance = DefaultCameraDistance;
     private Vector3 _cameraTarget;
@@ -123,7 +124,7 @@ public sealed class Level2GameManager : MonoBehaviour
         SpawnGardenPath();
         SpawnGardenDecorations();
         CreateCandyRiverPuzzle();
-        CreateSoundEffects();
+        _sounds = gameObject.AddComponent<LevelSoundEffects>();
 
         _ui = FindAnyObjectByType<Level2UIController>();
         if (_ui == null)
@@ -134,6 +135,13 @@ public sealed class Level2GameManager : MonoBehaviour
         }
 
         _ui.LevelStarted += ResetRun;
+        _ui.Hud.OnCameraResetPressed += ResetCamera;
+        _ui.Hud.OnJumpPressed += Jump;
+        _ui.Hud.OnTransformRequested += ApplySize;
+        _ui.Hud.OnInteractPressed += HandleInteractions;
+        _ui.Hud.OnSettingsChanged += ApplySettings;
+        _sounds.SetVolume(PlayerPrefs.GetFloat("Pipi_SfxVolume", 0.9f));
+        _lookSpeed = Mathf.Lerp(0.4f, 1.6f, PlayerPrefs.GetFloat("Pipi_CamSensitivity", 0.5f));
         ResetRun();
         _camera = Camera.main;
         if (_camera == null)
@@ -151,7 +159,7 @@ public sealed class Level2GameManager : MonoBehaviour
             _camera.fieldOfView = 50f;
             _camera.nearClipPlane = 0.1f;
             _camera.farClipPlane = Mathf.Max(_camera.farClipPlane, 250f);
-            _camera.cullingMask |= 1 << 0;
+            _camera.cullingMask = (_camera.cullingMask | 1) & ~UI3DModelPreview.StageCullingMask;
             if (FindAnyObjectByType<AudioListener>() == null)
             {
                 _camera.gameObject.AddComponent<AudioListener>();
@@ -166,6 +174,11 @@ public sealed class Level2GameManager : MonoBehaviour
         if (_ui != null)
         {
             _ui.LevelStarted -= ResetRun;
+            _ui.Hud.OnCameraResetPressed -= ResetCamera;
+            _ui.Hud.OnJumpPressed -= Jump;
+            _ui.Hud.OnTransformRequested -= ApplySize;
+            _ui.Hud.OnInteractPressed -= HandleInteractions;
+            _ui.Hud.OnSettingsChanged -= ApplySettings;
         }
 
         Time.timeScale = 1f;
@@ -184,10 +197,6 @@ public sealed class Level2GameManager : MonoBehaviour
                 Destroy(mesh);
             }
         }
-
-        Destroy(_toggleSound);
-        Destroy(_switchSound);
-        Destroy(_completeSound);
     }
 
     private void Update()
@@ -199,17 +208,20 @@ public sealed class Level2GameManager : MonoBehaviour
 
         ReadCameraInput();
         MovePlayer();
-        HandleInteractions();
-        UpdatePuzzleStatus();
-        if (_player.position.y < _groundHeight - 5f)
+        bool submerged = TouchingWater();
+        if (_player.position.y < _groundHeight - 5f || submerged)
         {
+            if (submerged) _sounds.PlaySplash();
+            else _sounds.PlayFall();
             _ui.ShowGameOver();
+            return;
         }
-        else if (_bridgeUnlocked && !_levelCompleted &&
+        UpdatePuzzleStatus();
+        if (_bridgeUnlocked && !_levelCompleted &&
                  Vector3.Distance(_player.position, new Vector3(0f, _spawnHeight, GoalZ)) < 2.2f)
         {
             _levelCompleted = true;
-            PlaySound(_completeSound);
+            _sounds.PlayComplete();
             _ui.CompleteLevel();
         }
     }
@@ -245,8 +257,8 @@ public sealed class Level2GameManager : MonoBehaviour
             if (mouse.rightButton.isPressed)
             {
                 var delta = mouse.delta.ReadValue();
-                _cameraYaw += delta.x * 0.18f;
-                _cameraPitch = Mathf.Clamp(_cameraPitch - delta.y * 0.12f, 28f, 65f);
+                _cameraYaw += delta.x * 0.18f * _lookSpeed;
+                _cameraPitch = Mathf.Clamp(_cameraPitch - delta.y * 0.12f * _lookSpeed, 28f, 65f);
             }
 
             var scroll = mouse.scroll.ReadValue().y;
@@ -291,46 +303,6 @@ public sealed class Level2GameManager : MonoBehaviour
     {
         _grassMaterial = CreateMaterial("Pastel Grass Runtime", new Color(0.56f, 0.79f, 0.48f));
         _soilMaterial = CreateMaterial("Light Soil Runtime", new Color(0.72f, 0.52f, 0.34f));
-    }
-
-    private void CreateSoundEffects()
-    {
-        _audioSource = gameObject.AddComponent<AudioSource>();
-        _audioSource.playOnAwake = false;
-        _audioSource.spatialBlend = 0f;
-        _audioSource.volume = 0.55f;
-        _toggleSound = CreateChime("PipiToggle", new[] { 660f }, 0.11f);
-        _switchSound = CreateChime("PawSwitch", new[] { 523f, 659f, 784f }, 0.13f);
-        _completeSound = CreateChime("LevelComplete", new[] { 523f, 659f, 784f, 1047f }, 0.16f);
-    }
-
-    private static AudioClip CreateChime(string clipName, float[] notes, float noteDuration)
-    {
-        const int sampleRate = 22050;
-        var samplesPerNote = Mathf.CeilToInt(sampleRate * noteDuration);
-        var samples = new float[samplesPerNote * notes.Length];
-        for (var note = 0; note < notes.Length; note++)
-        {
-            for (var sample = 0; sample < samplesPerNote; sample++)
-            {
-                var progress = sample / (float)samplesPerNote;
-                var envelope = Mathf.Min(Mathf.Clamp01(progress * 12f), Mathf.Clamp01((1f - progress) * 5f));
-                samples[note * samplesPerNote + sample] =
-                    Mathf.Sin(2f * Mathf.PI * notes[note] * sample / sampleRate) * envelope * 0.28f;
-            }
-        }
-
-        var clip = AudioClip.Create(clipName, samples.Length, 1, sampleRate, false);
-        clip.SetData(samples, 0);
-        return clip;
-    }
-
-    private void PlaySound(AudioClip clip)
-    {
-        if (_audioSource != null && clip != null)
-        {
-            _audioSource.PlayOneShot(clip);
-        }
     }
 
     private bool LoadGardenModels()
@@ -627,7 +599,7 @@ public sealed class Level2GameManager : MonoBehaviour
             return;
         }
 
-        characterModel.transform.localScale *= 1.65f / bounds.size.y;
+        characterModel.transform.localScale *= Level1PipiSpawn.DefaultHeight / bounds.size.y;
         bounds = GetRendererBounds(renderers);
         characterModel.transform.position += new Vector3(
             _player.position.x - bounds.center.x,
@@ -636,15 +608,10 @@ public sealed class Level2GameManager : MonoBehaviour
         _characterModel = characterModel.transform;
         _modelBaseScale = _characterModel.localScale;
         _modelBasePosition = _characterModel.localPosition;
-        _characterModel.localPosition += Vector3.up * FootClearance;
 
         _characterController = playerObject.AddComponent<CharacterController>();
-        _characterController.height = 1.65f;
-        _characterController.radius = 0.32f;
-        _characterController.center = Vector3.up * (_characterController.height * 0.5f);
         _characterController.slopeLimit = 50f;
-        _characterController.stepOffset = 0.35f;
-        _characterController.skinWidth = 0.06f;
+        ApplySize(PipiSizeMode.Big);
         _playerPusher = playerObject.AddComponent<Level2PlayerPusher>();
 
         if (sceneModel != null && sceneModel != characterModel)
@@ -739,8 +706,8 @@ public sealed class Level2GameManager : MonoBehaviour
             }
         }
 
-        SpawnOptionalDecoration(_flowerArchPrefab, "CandyGardenEntranceArch", new Vector2(0f, -35f), 1.8f, 0f);
-        SpawnOptionalDecoration(_flowerArchPrefab, "CandyGardenExitArch", new Vector2(0f, 34f), 1.8f, 180f);
+        SpawnOptionalDecoration(_flowerArchPrefab, "CandyGardenEntranceArch", new Vector2(0f, -34.1f), Level1GardenDecor.ArchScale, 0f);
+        SpawnOptionalDecoration(_flowerArchPrefab, "CandyGardenExitArch", new Vector2(0f, 34f), Level1GardenDecor.ArchScale, 180f);
         SpawnOptionalDecoration(_magicTreePrefab, "CandyGardenLandmarkTree", new Vector2(0f, 40f), 1.7f, 0f);
 
         for (var side = -1; side <= 1; side += 2)
@@ -772,12 +739,13 @@ public sealed class Level2GameManager : MonoBehaviour
 
             foreach (var z in new[] { -3f, 3f })
             {
-                SpawnOptionalModel(
+                var pond = SpawnOptionalModel(
                     _pondTilePrefab,
                     "CandyRiverSidePond",
                     new Vector3(side * 16f, _spawnHeight - 0.015f, z),
                     Quaternion.Euler(0f, side * 15f, 0f),
                     Vector3.one * 2.2f);
+                if (pond != null) _ponds.Add(pond.transform);
             }
 
             SpawnOptionalDecoration(_lilyPadPrefab, "PondLilyPad", new Vector2(side * 15f, -1.5f), 1.7f, side * 35f);
@@ -818,7 +786,6 @@ public sealed class Level2GameManager : MonoBehaviour
         SpawnGardenLantern(new Vector2(-7f, 22f), new Color(1f, 0.86f, 0.58f));
         SpawnGardenLantern(new Vector2(7f, 22f), new Color(0.73f, 0.9f, 1f));
 
-        SpawnDecoration(_gatePrefab, "CandyGardenEntrance", new Vector2(0f, -34f), 2.2f, 0f);
         SpawnDecoration(_signpostPrefab, "CandyGardenSignpost", new Vector2(6f, -31f), 2f, 0f);
         SpawnDecoration(_benchPrefab, "GardenBench", new Vector2(-12f, -4f), 2f, 0f);
         SpawnDecoration(_benchPrefab, "GardenBench", new Vector2(12f, 4f), 2f, 180f);
@@ -867,28 +834,46 @@ public sealed class Level2GameManager : MonoBehaviour
         return decoration;
     }
 
+    private bool TouchingWater()
+    {
+        var feet = _player.position;
+        if (feet.y > _spawnHeight + 0.17f) return false;
+
+        var z = Mathf.Abs(feet.z - RiverZ);
+        if (_bridgeUnlocked && Mathf.Abs(feet.x) <= BridgeHalfWidth && z <= BridgeHalfLength)
+            return false;
+
+        if (feet.y <= _spawnHeight + 0.08f && z <= RiverHalfWidth && Mathf.Abs(feet.x) <= LevelWidth * 0.5f)
+            return true;
+
+        foreach (var pond in _ponds)
+        {
+            var local = pond.InverseTransformPoint(feet);
+            if (local.y <= 0.08f && Mathf.Abs(local.x) <= 1f && Mathf.Abs(local.z) <= 1f) return true;
+        }
+        return false;
+    }
+
     private void CreateCandyRiverPuzzle()
     {
-        for (var i = -1; i <= 1; i++)
+        // The river model is four units long with water extending 0.725 units on each side.
+        const int sections = 12;
+        const float length = LevelWidth / sections;
+        for (var i = 0; i < sections; i++)
         {
-            SpawnModel(_riverPrefab, "CandyRiverSection_" + (i + 2), new Vector3(i * 3.2f, _spawnHeight - 0.02f, RiverZ),
-                Quaternion.Euler(0f, 90f, 0f), new Vector3(2.4f, 1f, 0.65f));
+            float x = (i + 0.5f) * length - LevelWidth * 0.5f;
+            SpawnModel(_riverPrefab, "CandyRiverSection_" + i, new Vector3(x, _spawnHeight - 0.02f, RiverZ),
+                Quaternion.Euler(0f, 90f, 0f), new Vector3(RiverHalfWidth / 0.725f, 0.34f, length / 4f));
         }
 
-        _riverBarrier = new GameObject("RiverCrossingBarrier");
-        _riverBarrier.transform.SetParent(_levelRoot, false);
-        _riverBarrier.transform.position = new Vector3(0f, _spawnHeight + 1.1f, RiverZ);
-        var barrierCollider = _riverBarrier.AddComponent<BoxCollider>();
-        barrierCollider.size = new Vector3(12f, 2.2f, 0.45f);
-
         _bridge = SpawnModel(_bridgePrefab, "CandyRiverBridge", new Vector3(0f, _spawnHeight - 0.05f, RiverZ),
-            Quaternion.identity, new Vector3(5.5f, 1f, 1.2f));
+            Quaternion.identity, new Vector3(BridgeHalfWidth / 0.86f, 0.5f, BridgeHalfLength));
         var bridgeCollider = _bridge.AddComponent<BoxCollider>();
-        bridgeCollider.center = new Vector3(0f, 0.22f, 0f);
-        bridgeCollider.size = new Vector3(11f, 0.35f, 2.4f);
+        bridgeCollider.center = new Vector3(0f, 0.21f, 0f);
+        bridgeCollider.size = new Vector3(1.72f, 0.42f, 2f);
         _bridge.SetActive(false);
 
-        _switchPosition = new Vector3(0f, _spawnHeight - 0.02f, -2.5f);
+        _switchPosition = new Vector3(0f, _spawnHeight - 0.02f, -4.8f);
         var pawSwitch = SpawnModel(_switchPrefab, "PawSwitch", _switchPosition, Quaternion.identity, Vector3.one * 1.25f);
         var switchCollider = pawSwitch.AddComponent<BoxCollider>();
         switchCollider.center = new Vector3(0f, 0.3f, 0f);
@@ -931,7 +916,7 @@ public sealed class Level2GameManager : MonoBehaviour
         _pressurePlate.SetAcceptedBody(_blockBody);
 
         SpawnModel(_gatePrefab, "CandyGardenExit", new Vector3(0f, _spawnHeight - 0.02f, GoalZ),
-            Quaternion.identity, new Vector3(1.6f, 1.6f, 1.6f));
+            Quaternion.identity, Vector3.one * Level1GardenDecor.GateScale);
     }
 
     private GameObject SpawnModel(GameObject prefab, string objectName, Vector3 position, Quaternion rotation, Vector3 scale)
@@ -944,70 +929,77 @@ public sealed class Level2GameManager : MonoBehaviour
 
     private void HandleInteractions()
     {
-        var keyboard = Keyboard.current;
-        if (keyboard == null || !keyboard.fKey.wasPressedThisFrame)
-        {
-            return;
-        }
-
-        var nearSwitch = Vector3.Distance(_player.position, _switchPosition) <= 3f;
-        if (_pressurePlate != null && _pressurePlate.IsOccupied && nearSwitch)
+        if (!_ui.IsPlaying || _bridgeUnlocked) return;
+        if (CanOpenBridge)
         {
             _bridgeUnlocked = true;
             _bridge.SetActive(true);
-            _riverBarrier.SetActive(false);
-            PlaySound(_switchSound);
-            _ui.SetPuzzleCompleted();
+            _pushMode = false;
+            _playerPusher.PushMode = false;
+            _sounds.PlayReward();
+            UpdatePuzzleStatus();
             return;
         }
 
-        var nearBlock = _blockBody != null &&
-                        Vector3.Distance(_player.position, _blockBody.position) <= 3f;
-        if (nearBlock || _pushMode)
+        if (NearBlock || _pushMode)
         {
             _pushMode = !_pushMode;
             _playerPusher.PushMode = _pushMode;
-            PlaySound(_toggleSound);
+            _sounds.PlayToggle();
         }
     }
 
+    private bool NearBlock => Vector3.Distance(_player.position, _blockBody.position) <= 3f;
+    private bool CanOpenBridge => _pressurePlate.IsOccupied && Vector3.Distance(_player.position, _switchPosition) <= 3f;
+
     private void UpdatePuzzleStatus()
     {
-        if (_bridgeUnlocked)
-        {
-            _ui.SetPuzzleStatus("Jembatan terbuka! Seberangi sungai menuju gerbang.", "WASD bergerak  ·  Mouse kamera");
-        }
-        else if (_pressurePlate != null && _pressurePlate.IsOccupied)
-        {
-            _ui.SetPuzzleStatus("Balok menekan Paw Switch.", "Dekati switch lalu tekan F untuk membuka jembatan.");
-        }
-        else if (_pushMode)
-        {
-            _ui.SetPuzzleStatus("Mode dorong aktif.", "Geser joystick ke depan / tahan W  ·  F untuk selesai");
-        }
-        else
-        {
-            _ui.SetPuzzleStatus("Dorong balok ke Paw Switch untuk membuka jembatan.", "Balok ada di depan: dekati lalu tekan F  ·  W untuk dorong");
-        }
+        bool open = CanOpenBridge;
+        _ui.Hud.SetInteractAvailable(!_bridgeUnlocked && (open || _pushMode || NearBlock),
+            open ? "Buka" : _pushMode ? "Lepas" : "Dorong");
+        string message = _bridgeUnlocked
+            ? (_player.position.z > RiverZ + BridgeHalfLength
+                ? "Ikuti jalan tengah menuju gerbang untuk menang!"
+                : "Jembatan terbuka! Seberangi sungai menuju gerbang.")
+            : open ? "Tekan F atau Buka untuk membuka jembatan."
+            : _pressurePlate.IsOccupied ? "Dekati Paw Switch untuk membuka jembatan."
+            : _pushMode ? "Dorong balok ke Paw Switch. Tekan F atau Lepas untuk berhenti."
+            : NearBlock ? "Tekan F atau Dorong, lalu maju ke Paw Switch."
+            : "Dekati balok dan dorong ke Paw Switch.";
+        _ui.Hud.ShowTutorialMessage(message);
+    }
+
+    private void ApplySettings(float music, float sfx, float sensitivity)
+    {
+        _sounds.SetVolume(sfx);
+        _lookSpeed = Mathf.Lerp(0.4f, 1.6f, sensitivity);
+    }
+
+    private void Jump()
+    {
+        if (!_ui.IsPlaying || !_characterController.isGrounded) return;
+        _verticalVelocity = 7f;
+        _sounds.PlayJump();
+    }
+
+    private void ApplySize(PipiSizeMode mode)
+    {
+        _smallMode = mode == PipiSizeMode.Small;
+        float scale = _smallMode ? Level1PipiSpawn.SmallScale : 1f;
+        float height = Level1PipiSpawn.DefaultHeight * scale;
+        _characterModel.localScale = _modelBaseScale * scale;
+        _characterModel.localPosition = _modelBasePosition * scale;
+        _characterController.radius = Level1PipiSpawn.GetRadius(height);
+        _characterController.height = height;
+        _characterController.center = Vector3.up * (height * 0.5f);
+        _characterController.skinWidth = Mathf.Max(0.01f, _characterController.radius * 0.1f);
+        // The bridge lip is 0.19 units high even when Pipi is small.
+        _characterController.stepOffset = Mathf.Max(0.22f, height * 0.14f);
     }
 
     private void MovePlayer()
     {
-        var keyboard = Keyboard.current;
         var moveInput = _ui.MoveInput;
-        if (keyboard != null)
-        {
-            var keyboardInput = new Vector2(
-                (keyboard.dKey.isPressed || keyboard.rightArrowKey.isPressed ? 1f : 0f)
-                    - (keyboard.aKey.isPressed || keyboard.leftArrowKey.isPressed ? 1f : 0f),
-                (keyboard.wKey.isPressed || keyboard.upArrowKey.isPressed ? 1f : 0f)
-                    - (keyboard.sKey.isPressed || keyboard.downArrowKey.isPressed ? 1f : 0f));
-            if (keyboardInput.sqrMagnitude > 0.001f)
-            {
-                moveInput = Vector2.ClampMagnitude(keyboardInput, 1f);
-            }
-        }
-
         var cameraRotation = Quaternion.Euler(0f, _cameraYaw, 0f);
         var direction = (cameraRotation * new Vector3(moveInput.x, 0f, moveInput.y)).normalized;
         var deltaTime = Time.deltaTime;
@@ -1015,25 +1007,6 @@ public sealed class Level2GameManager : MonoBehaviour
         if (_characterController.isGrounded && _verticalVelocity < 0f)
         {
             _verticalVelocity = -1f;
-        }
-
-        if (keyboard != null && keyboard.spaceKey.wasPressedThisFrame && _characterController.isGrounded)
-        {
-            _verticalVelocity = 7f;
-        }
-
-        if (keyboard != null && keyboard.eKey.wasPressedThisFrame)
-        {
-            _smallMode = !_smallMode;
-            var scale = _smallMode ? SmallScale : 1f;
-            _characterModel.localScale = _modelBaseScale * scale;
-            _characterModel.localPosition = _modelBasePosition * scale + Vector3.up * FootClearance;
-            _characterController.height = 1.65f * scale;
-            _characterController.radius = 0.32f * scale;
-            _characterController.center = Vector3.up * (_characterController.height * 0.5f);
-            _characterController.stepOffset = 0.35f * scale;
-            PlaySound(_toggleSound);
-            _ui.SetSizeMode(_smallMode);
         }
 
         _verticalVelocity += -22f * deltaTime;
@@ -1061,19 +1034,12 @@ public sealed class Level2GameManager : MonoBehaviour
         _player.rotation = Quaternion.identity;
         _characterController.enabled = true;
         _verticalVelocity = 0f;
-        _smallMode = false;
         _pushMode = false;
         _playerPusher.PushMode = false;
         _bridgeUnlocked = false;
         _levelCompleted = false;
-        _characterModel.localScale = _modelBaseScale;
-        _characterModel.localPosition = _modelBasePosition + Vector3.up * FootClearance;
-        _characterController.height = 1.65f;
-        _characterController.radius = 0.32f;
-        _characterController.center = Vector3.up * 0.825f;
-        _characterController.stepOffset = 0.35f;
+        ApplySize(PipiSizeMode.Big);
         _bridge.SetActive(false);
-        _riverBarrier.SetActive(true);
         _blockBody.position = new Vector3(0f, _spawnHeight + 0.52f, -7f);
         _blockBody.rotation = Quaternion.identity;
         _blockBody.linearVelocity = Vector3.zero;

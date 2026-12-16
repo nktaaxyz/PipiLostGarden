@@ -1,6 +1,6 @@
 using System;
 using UnityEngine;
-using UnityEngine.InputSystem;
+using PipiLostGarden.UI;
 using UnityEngine.SceneManagement;
 using UnityEngine.UIElements;
 
@@ -10,32 +10,22 @@ public sealed class Level2UIController : MonoBehaviour
 
     private UIDocument _document;
     private VisualElement _root;
-    private VisualElement _hud;
-    private VisualElement _objective;
-    private VisualElement _movementStick;
-    private VisualElement _movementStickKnob;
+    public Level1UIManager Hud { get; private set; }
     private VisualElement _startPanel;
     private VisualElement _levelSelectPanel;
-    private VisualElement _pausePanel;
     private VisualElement _completePanel;
     private VisualElement _gameOverPanel;
-    private Label _puzzleStatusLabel;
-    private Label _controlHintLabel;
-    private Label _sizeLabel;
     private ScreenState _state;
-    private int _movementPointerId = -1;
-    private Vector2 _movementInput;
 
     public event Action LevelStarted;
-    public bool IsPlaying => _state == ScreenState.Playing;
-    public Vector2 MoveInput => _movementInput;
+    public bool IsPlaying => _state == ScreenState.Playing && !Hud.IsPaused;
+    public Vector2 MoveInput => Hud.MoveInput;
 
     private enum ScreenState
     {
         Start,
         LevelSelect,
         Playing,
-        Paused,
         Complete,
         GameOver
     }
@@ -104,27 +94,23 @@ public sealed class Level2UIController : MonoBehaviour
         }
 
         _root = _document.rootVisualElement;
-        _hud = _root.Q<VisualElement>("hud");
-        _objective = _root.Q<VisualElement>("objective");
-        _movementStick = _root.Q<VisualElement>("movement-stick");
-        _movementStickKnob = _root.Q<VisualElement>("movement-stick-knob");
+        var prefab = Resources.Load<GameObject>("Level1_UIRoot");
+        Hud = Instantiate(prefab).GetComponent<Level1UIManager>();
+        Hud.name = "CandyRiverHUD";
+        Hud.ConfigurePuzzleHud("Level 2 \u00b7 Candy River", "Ulangi Level 2");
+        Hud.OnRestartRequested += RestartLevel;
+        Hud.OnMainMenuRequested += OpenLevelSelect;
         _startPanel = _root.Q<VisualElement>("start-panel");
         _levelSelectPanel = _root.Q<VisualElement>("level-select-panel");
-        _pausePanel = _root.Q<VisualElement>("pause-panel");
         _completePanel = _root.Q<VisualElement>("complete-panel");
         _gameOverPanel = _root.Q<VisualElement>("game-over-panel");
-        _puzzleStatusLabel = _root.Q<Label>("puzzle-status-label");
-        _controlHintLabel = _root.Q<Label>("control-hint-label");
-        _sizeLabel = _root.Q<Label>("size-label");
-
         BindButtons();
-        BindMovementStick();
-        ResetPuzzleStatus();
         ShowState(ScreenState.Start);
     }
 
     private void OnDestroy()
     {
+        if (Hud != null) Destroy(Hud.gameObject);
         Time.timeScale = 1f;
         if (_document != null && _document.panelSettings != null)
         {
@@ -132,35 +118,11 @@ public sealed class Level2UIController : MonoBehaviour
         }
     }
 
-    private void Update()
-    {
-        if (_state == ScreenState.Playing && Keyboard.current != null &&
-            Keyboard.current.escapeKey.wasPressedThisFrame)
-        {
-            PauseLevel();
-        }
-    }
-
-    public void SetPuzzleStatus(string status, string hint)
-    {
-        _puzzleStatusLabel.text = status;
-        _controlHintLabel.text = hint;
-    }
-
-    public void SetPuzzleCompleted()
-    {
-        SetPuzzleStatus("Paw Switch aktif! Jembatan sudah terbuka.", "Seberangi jembatan dan capai gerbang di ujung taman.");
-    }
-
-    public void SetSizeMode(bool small)
-    {
-        _sizeLabel.text = small ? "UKURAN KECIL" : "UKURAN BESAR";
-    }
-
     public void ResetPuzzleStatus()
     {
-        SetPuzzleStatus("Dorong balok ke Paw Switch untuk membuka jembatan.", "Balok ada di depan: joystick / WASD  ·  F mode dorong");
-        _sizeLabel.text = "UKURAN BESAR";
+        Hud.SetSizeMode(PipiSizeMode.Big, instant: true);
+        Hud.SetInteractAvailable(false);
+        Hud.ShowTutorialMessage("Dekati balok lalu tekan F atau tombol Dorong.");
     }
 
     public void CompleteLevel()
@@ -177,106 +139,19 @@ public sealed class Level2UIController : MonoBehaviour
     {
         _root.Q<Button>("start-button").clicked += StartLevel;
         _root.Q<Button>("open-levels-button").clicked += OpenLevelSelect;
-        _root.Q<Button>("pause-button").clicked += PauseLevel;
-        _root.Q<Button>("resume-button").clicked += ResumeLevel;
-        _root.Q<Button>("restart-button").clicked += RestartLevel;
         _root.Q<Button>("retry-button").clicked += RestartLevel;
         _root.Q<Button>("complete-restart-button").clicked += RestartLevel;
         _root.Q<Button>("level-one-button").clicked += LoadFirstLevel;
         _root.Q<Button>("level-two-button").clicked += StartLevel;
         _root.Q<Button>("levels-back-button").clicked += ReturnToStart;
-        _root.Q<Button>("pause-levels-button").clicked += OpenLevelSelect;
         _root.Q<Button>("complete-levels-button").clicked += OpenLevelSelect;
         _root.Q<Button>("game-over-levels-button").clicked += OpenLevelSelect;
     }
 
-    private void BindMovementStick()
-    {
-        _movementStick.RegisterCallback<PointerDownEvent>(OnMovementPointerDown);
-        _movementStick.RegisterCallback<PointerMoveEvent>(OnMovementPointerMove);
-        _movementStick.RegisterCallback<PointerUpEvent>(OnMovementPointerUp);
-        _movementStick.RegisterCallback<PointerCancelEvent>(OnMovementPointerUp);
-    }
-
-    private void OnMovementPointerDown(PointerDownEvent evt)
-    {
-        if (_movementPointerId != -1)
-        {
-            return;
-        }
-
-        _movementPointerId = evt.pointerId;
-        _movementStick.CapturePointer(_movementPointerId);
-        UpdateMovementInput(evt.localPosition);
-        evt.StopPropagation();
-    }
-
-    private void OnMovementPointerMove(PointerMoveEvent evt)
-    {
-        if (_movementPointerId == evt.pointerId)
-        {
-            UpdateMovementInput(evt.localPosition);
-        }
-    }
-
-    private void OnMovementPointerUp(PointerUpEvent evt)
-    {
-        if (_movementPointerId != evt.pointerId)
-        {
-            return;
-        }
-
-        _movementStick.ReleasePointer(_movementPointerId);
-        _movementPointerId = -1;
-        UpdateMovementInput(_movementStick.contentRect.center);
-        evt.StopPropagation();
-    }
-
-    private void OnMovementPointerUp(PointerCancelEvent evt)
-    {
-        if (_movementPointerId != evt.pointerId)
-        {
-            return;
-        }
-
-        _movementStick.ReleasePointer(_movementPointerId);
-        _movementPointerId = -1;
-        UpdateMovementInput(_movementStick.contentRect.center);
-    }
-
-    private void UpdateMovementInput(Vector2 localPosition)
-    {
-        var center = _movementStick.contentRect.center;
-        var knobSize = _movementStickKnob.resolvedStyle.width;
-        var maxTravel = Mathf.Max(1f, (Mathf.Min(_movementStick.contentRect.width, _movementStick.contentRect.height) - knobSize) * 0.5f);
-        var direction = Vector2.ClampMagnitude((localPosition - center) / maxTravel, 1f);
-        _movementInput = direction.magnitude < 0.12f ? Vector2.zero : direction;
-
-        _movementStickKnob.style.left = center.x - knobSize * 0.5f + _movementInput.x * maxTravel;
-        _movementStickKnob.style.top = center.y - knobSize * 0.5f - _movementInput.y * maxTravel;
-    }
-
     private void StartLevel()
     {
-        ResetPuzzleStatus();
         ShowState(ScreenState.Playing);
         LevelStarted?.Invoke();
-    }
-
-    private void PauseLevel()
-    {
-        if (_state == ScreenState.Playing)
-        {
-            ShowState(ScreenState.Paused);
-        }
-    }
-
-    private void ResumeLevel()
-    {
-        if (_state == ScreenState.Paused)
-        {
-            ShowState(ScreenState.Playing);
-        }
     }
 
     private void RestartLevel()
@@ -319,15 +194,12 @@ public sealed class Level2UIController : MonoBehaviour
     private void ShowState(ScreenState state)
     {
         _state = state;
-        _hud.style.display = state == ScreenState.Playing || state == ScreenState.Paused
-            ? DisplayStyle.Flex
-            : DisplayStyle.None;
-        _objective.style.display = state == ScreenState.Playing || state == ScreenState.Paused
-            ? DisplayStyle.Flex
-            : DisplayStyle.None;
+        bool playing = state == ScreenState.Playing;
+        _root.style.display = playing ? DisplayStyle.None : DisplayStyle.Flex;
+        Hud.gameObject.SetActive(playing);
+        if (playing) Hud.SetPaused(false);
         _startPanel.style.display = state == ScreenState.Start ? DisplayStyle.Flex : DisplayStyle.None;
         _levelSelectPanel.style.display = state == ScreenState.LevelSelect ? DisplayStyle.Flex : DisplayStyle.None;
-        _pausePanel.style.display = state == ScreenState.Paused ? DisplayStyle.Flex : DisplayStyle.None;
         _completePanel.style.display = state == ScreenState.Complete ? DisplayStyle.Flex : DisplayStyle.None;
         _gameOverPanel.style.display = state == ScreenState.GameOver ? DisplayStyle.Flex : DisplayStyle.None;
         Time.timeScale = state == ScreenState.Playing ? 1f : 0f;

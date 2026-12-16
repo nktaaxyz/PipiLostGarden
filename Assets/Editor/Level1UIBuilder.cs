@@ -24,7 +24,7 @@ namespace PipiLostGarden.Editor
         private const string PastelGardenPack = "Assets/Models/PastelGardenPack/";
         private const string ExtraGardenPack = "Assets/Models/ExtraPastelGardenPack/";
         private const string GardenObstaclePack = "Assets/Models/GardenObstaclePack/";
-        private const string PrefabPath = "Assets/UI/Prefabs/Level1_UIRoot.prefab";
+        private const string PrefabPath = "Assets/Resources/Level1_UIRoot.prefab";
         private const string GardenLayoutRevisionKey = "PipiLostGarden.Level1GardenLayoutRevision";
         private const int GardenLayoutRevision = 2;
 
@@ -49,6 +49,7 @@ namespace PipiLostGarden.Editor
         [InitializeOnLoadMethod]
         private static void EnsureLevel1UIInActiveScene()
         {
+            EditorSceneManager.sceneOpened += (scene, _) => ShowGardenDecor(scene);
             EditorApplication.delayCall += () =>
             {
                 if (EditorApplication.isPlayingOrWillChangePlaymode
@@ -68,7 +69,27 @@ namespace PipiLostGarden.Editor
                 {
                     BuildLevel1GardenWorld();
                 }
+                ShowGardenDecor(SceneManager.GetActiveScene());
             };
+        }
+
+        private static void ShowGardenDecor(Scene scene)
+        {
+            if (EditorApplication.isPlayingOrWillChangePlaymode || !scene.isLoaded ||
+                scene.path != "Assets/pipiLostGarden.unity") return;
+
+            foreach (var world in scene.GetRootGameObjects())
+            {
+                if (world.name != "Level1_GardenWorld" || (world.transform.Find("GardenMeadows") != null &&
+                    world.transform.Find("GardenWalk") != null && world.transform.Find("Wayside") != null &&
+                    world.transform.Find("GardenLandmarks") != null)) continue;
+                Undo.RegisterFullObjectHierarchyUndo(world, "Plant Level 1 garden");
+                if (!world.TryGetComponent(out Level1GardenDecor decor))
+                    decor = Undo.AddComponent<Level1GardenDecor>(world);
+                decor.Populate();
+                EditorSceneManager.MarkSceneDirty(scene);
+                SceneView.RepaintAll();
+            }
         }
 
         [MenuItem("Pipi/Build Level 1 UI", priority = 10)]
@@ -245,17 +266,16 @@ namespace PipiLostGarden.Editor
             PlaceGardenUnderstory(world.transform);
             PlaceFlowerBorders(world.transform);
             PlaceLevelHazards(world.transform);
+            Undo.AddComponent<Level1GardenDecor>(world).Populate();
 
             Camera mainCamera = Camera.main;
             if (mainCamera != null)
             {
                 Undo.RecordObject(mainCamera.transform, "Frame Level 1 Garden");
-                mainCamera.transform.position = new Vector3(7f, 7f, -13f);
+                Undo.RecordObject(mainCamera, "Configure Level 1 Camera");
                 mainCamera.transform.localScale = Vector3.one;
-                mainCamera.transform.LookAt(Vector3.zero);
-                mainCamera.orthographic = true;
-                mainCamera.orthographicSize = 11f;
-                mainCamera.nearClipPlane = 0.03f;
+                Level1CameraFollow.Configure(mainCamera);
+                if (mainCamera.TryGetComponent(out Level1CameraFollow follow)) follow.Recenter();
                 mainCamera.cullingMask &= ~UI3DModelPreview.StageCullingMask;
             }
 
@@ -266,39 +286,30 @@ namespace PipiLostGarden.Editor
             Debug.Log("[Level1UIBuilder] Level 1 garden world built.");
         }
 
+        // Positions in the original layout use a 28 x 28 grid. Keep prop heights unchanged.
+        private const float GardenScaleX = Level1PipiSpawn.GardenWidth / 28f;
+        private const float GardenScaleZ = Level1PipiSpawn.GardenDepth / 28f;
+
+        private static Vector3 GardenPoint(Vector3 point) =>
+            new Vector3(point.x * GardenScaleX, point.y, point.z * GardenScaleZ);
+
         private static void PlaceGardenGround(GameObject world)
         {
             const string grass = "Assets/Pipi_Ground_Kit/L1_Grass_4x4.obj";
             const string river = "Assets/Models/05_Candy_River/12_Candy_River_Section.obj";
-            const string straight = "Assets/Models/01_Paths/01_Path_Straight.obj";
-            const string curve = "Assets/Models/01_Paths/01_Path_Curve.obj";
             Transform parent = world.transform;
 
             for (int x = -12; x <= 12; x += 4)
             {
                 for (int z = -12; z <= 12; z += 4)
                 {
-                    LoadAndPlace(parent, grass, $"Grass_{x}_{z}", new Vector3(x, 0f, z), Quaternion.identity);
+                    LoadAndPlace(parent, grass, $"Grass_{x}_{z}", new Vector3(x, 0f, z), Quaternion.identity,
+                        new Vector3(GardenScaleX, 1f, GardenScaleZ));
                 }
             }
             BoxCollider ground = Undo.AddComponent<BoxCollider>(world);
             ground.center = new Vector3(0f, -0.25f, 0f);
-            ground.size = new Vector3(28f, 0.5f, 28f);
-
-            var path = new (int x, int z, string asset, int yaw)[]
-            {
-                (-8, 6, straight, 90), (-6, 6, straight, 90), (-4, 6, curve, 0),
-                (-4, 4, straight, 0), (-4, 2, straight, 0), (-4, 0, straight, 0),
-                (-4, -2, curve, 180), (-2, -2, curve, 0), (-2, -4, curve, 180),
-                (0, -4, straight, 90), (2, -4, straight, 90), (4, -4, curve, 270),
-                (4, -2, curve, 90), (6, -2, curve, 270), (6, 0, curve, 90),
-                (8, 0, straight, 90),
-            };
-            foreach (var (x, z, asset, yaw) in path)
-            {
-                LoadAndPlace(parent, asset, $"GardenPath_{x}_{z}",
-                    new Vector3(x, 0.02f, z), Quaternion.Euler(0f, yaw, 0f));
-            }
+            ground.size = new Vector3(Level1PipiSpawn.GardenWidth, 0.5f, Level1PipiSpawn.GardenDepth);
 
             LoadAndPlace(parent, "Assets/Pipi_Ground_Kit/L3_Tree_Pedestal_4x4.obj",
                 "FlowerBed", Vector3.zero, Quaternion.identity);
@@ -307,12 +318,13 @@ namespace PipiLostGarden.Editor
 
             for (int z = -12; z <= 12; z += 4)
             {
-                LoadAndPlace(parent, river, $"CandyRiver_{z}", new Vector3(10f, 0.005f, z), Quaternion.identity);
+                LoadAndPlace(parent, river, $"CandyRiver_{z}", new Vector3(10f, 0.005f, z), Quaternion.identity,
+                    new Vector3(1f, GardenScaleZ, 1f));
             }
             LoadAndPlace(parent, "Assets/Pipi_Ground_Kit/L2_Bridge_2x4.obj",
                 "GardenBridge", new Vector3(10f, 0.075f, 0f), Quaternion.Euler(0f, 90f, 0f));
             BoxCollider bridge = Undo.AddComponent<BoxCollider>(world);
-            bridge.center = new Vector3(10f, 0f, 0f);
+            bridge.center = GardenPoint(new Vector3(10f, 0f, 0f));
             bridge.size = new Vector3(4f, 0.15f, 2f);
         }
 
@@ -382,7 +394,7 @@ namespace PipiLostGarden.Editor
             GameObject second = LoadAndPlace(parent, crystalPath, "EnergyCrystalTwo",
                 new Vector3(12.3f, 0f, 8.8f), Quaternion.identity, Vector3.one * 0.5f);
             GameObject third = LoadAndPlace(parent, crystalPath, "EnergyCrystalThree",
-                new Vector3(5.6f, 0f, 10.05f), Quaternion.identity, Vector3.one * 0.34f);
+                new Vector3(6f - 0.4f / GardenScaleX, 0f, 10f + 0.05f / GardenScaleZ), Quaternion.identity, Vector3.one * 0.34f);
             if (first != null && second != null && third != null)
             {
                 Undo.AddComponent<Level1CrystalHunt>(parent.gameObject)
@@ -563,13 +575,17 @@ namespace PipiLostGarden.Editor
                     Quaternion.identity, Vector3.one * scale) != null)
                 {
                     Vector3 size = bounds * scale;
-                    AddHazardVolume(hazards, new Vector3(x, size.y * 0.5f, z), size);
+                    AddHazardVolume(hazards, GardenPoint(new Vector3(x, size.y * 0.5f, z)), size);
                 }
             }
 
             // The opening between the two water volumes lines up with the bridge deck.
-            AddHazardVolume(hazards, new Vector3(10f, -0.18f, -7.6f), new Vector3(1.44f, 0.55f, 12.8f));
-            AddHazardVolume(hazards, new Vector3(10f, -0.18f, 7.6f), new Vector3(1.44f, 0.55f, 12.8f));
+            float length = Level1PipiSpawn.GardenDepth * 0.5f - 1.2f;
+            foreach (int side in new[] { -1, 1 })
+            {
+                AddHazardVolume(hazards, new Vector3(10f * GardenScaleX, -0.18f, side * (1.2f + length * 0.5f)),
+                    new Vector3(1.44f, 0.55f, length));
+            }
 
             foreach (int z in new[] { -10, -6, -3, 4, 7, 11 })
             {
@@ -603,7 +619,7 @@ namespace PipiLostGarden.Editor
 
             GameObject instance = (GameObject)PrefabUtility.InstantiatePrefab(prefab, parent);
             instance.name = objectName;
-            instance.transform.position = position;
+            instance.transform.position = GardenPoint(position);
             // The original garden props were authored Z-up. The ground kit is already Y-up.
             Quaternion assetOrientation = assetPath.StartsWith("Assets/Models/", System.StringComparison.Ordinal)
                 ? Quaternion.Euler(-90f, 0f, 0f)

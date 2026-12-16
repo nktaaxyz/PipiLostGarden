@@ -10,13 +10,16 @@ namespace PipiLostGarden
     {
         private const float BigMultiplier = 1.6f;
         private const float SmallMultiplier = 0.5f;
-        private const float GardenEdge = 13.8f;
+        public const float SmallScale = SmallMultiplier / BigMultiplier;
+        public const float DefaultHeight = 1.8f;
+        public const float GardenWidth = 72f;
+        public const float GardenDepth = 86f;
         private const int HazardMask = 1 << 9; // Level Hazard in TagManager.asset
         private const float RespawnDelay = 0.45f;
 
         [SerializeField] private GameObject modelPrefab;
         [Tooltip("Pipi's height in Big mode.")]
-        [SerializeField, Min(0.1f)] private float modelHeight = 1.8f;
+        [SerializeField, Min(0.1f)] private float modelHeight = DefaultHeight;
         [SerializeField, Min(0f)] private float moveSpeed = 4.5f;
         [SerializeField, Min(0f)] private float jumpHeight = 0.85f;
 
@@ -101,9 +104,11 @@ namespace PipiLostGarden
             }
 
             Vector3 position = transform.position;
-            float edge = GardenEdge - _controller.radius;
-            motion.x = Mathf.Clamp(position.x + motion.x, -edge, edge) - position.x;
-            motion.z = Mathf.Clamp(position.z + motion.z, -edge, edge) - position.z;
+            float margin = 0.2f + _controller.radius;
+            float edgeX = GardenWidth * 0.5f - margin;
+            float edgeZ = GardenDepth * 0.5f - margin;
+            motion.x = Mathf.Clamp(position.x + motion.x, -edgeX, edgeX) - position.x;
+            motion.z = Mathf.Clamp(position.z + motion.z, -edgeZ, edgeZ) - position.z;
 
             if (_controller.isGrounded && _verticalSpeed < 0f)
             {
@@ -123,6 +128,7 @@ namespace PipiLostGarden
             if (feet.y < -2f || Physics.CheckCapsule(lower, upper, radius, HazardMask, QueryTriggerInteraction.Collide))
             {
                 _respawnRemaining = RespawnDelay;
+                _hud?.PlayFallSound();
                 _controller.enabled = false;
                 _visual.gameObject.SetActive(false);
                 _hud?.ShowTutorialMessage("Pipi kembali ke pintu masuk...");
@@ -151,6 +157,7 @@ namespace PipiLostGarden
             if (_controller.enabled && _controller.isGrounded && (_hud == null || !_hud.IsPaused))
             {
                 _verticalSpeed = Mathf.Sqrt(-2f * Physics.gravity.y * jumpHeight);
+                _hud?.PlayJumpSound();
             }
         }
 
@@ -184,7 +191,7 @@ namespace PipiLostGarden
         private void ApplySize(PipiSizeMode mode)
         {
             _sizeMode = mode;
-            float scale = mode == PipiSizeMode.Big ? 1f : SmallMultiplier / BigMultiplier;
+            float scale = mode == PipiSizeMode.Big ? 1f : SmallScale;
             float height = modelHeight * scale;
             _controller.radius = GetRadius(height);
             _controller.height = height;
@@ -194,7 +201,7 @@ namespace PipiLostGarden
             _visual.localScale = Vector3.one * scale;
         }
 
-        private static float GetRadius(float height) => height * 0.32f;
+        public static float GetRadius(float height) => height * 0.32f;
 
         private static Vector2 ReadKeyboard()
         {

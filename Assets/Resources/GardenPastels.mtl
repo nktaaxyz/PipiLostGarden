@@ -1,0 +1,53 @@
+newmtl cream
+Kd 1.00000 0.94902 0.82745
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl wood
+Kd 0.73725 0.47451 0.34902
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl dark
+Kd 0.46667 0.29412 0.32157
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl rose
+Kd 0.92941 0.47451 0.59216
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl gold
+Kd 1.00000 0.76078 0.32941
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl mint
+Kd 0.50196 0.78431 0.67451
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl leaf
+Kd 0.38431 0.59216 0.37255
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl blue
+Kd 0.46667 0.72941 0.80000
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
+
+newmtl lilac
+Kd 0.71373 0.60000 0.91373
+Ka 0.4 0.4 0.4
+Ks 0 0 0
+Ns 1
